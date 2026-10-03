@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الحصان العربي الأصيل — تجربة ثلاثية الأبعاد</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#05060b;color:#fff;font-family:Tajawal,sans-serif}
+#webgl-container{position:fixed;inset:0;z-index:1}
+.ui-layer{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;padding:25px;pointer-events:none;background:radial-gradient(circle at 48% 45%,transparent 38%,rgba(0,0,0,.68) 100%)}
+.interactive{pointer-events:auto}
+header,.controls-panel,.hint-box{background:rgba(12,14,25,.62);border:1px solid rgba(222,178,70,.28);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 45px rgba(0,0,0,.42)}
+header{width:min(440px,100%);padding:21px 26px;border-radius:22px}
+h1{font:700 2.35rem/1.1 Amiri,serif;color:#f5dfa1;text-shadow:0 3px 18px rgba(223,174,58,.45);margin-bottom:8px}
+.subtitle{font-size:.92rem;line-height:1.8;color:#c9c0aa;font-weight:300}
+.controls-panel{width:350px;align-self:flex-end;padding:20px;border-radius:23px;display:flex;flex-direction:column;gap:16px}
+.panel-group{display:flex;flex-direction:column;gap:9px}
+.panel-label{font-size:.82rem;font-weight:700;color:#e1b94f;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.panel-label:before{content:"";width:6px;height:6px;background:#e1b94f;border-radius:50%;box-shadow:0 0 10px #e1b94f}
+.color-options,.btn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.btn-grid{grid-template-columns:repeat(2,1fr)}
+.color-btn{height:42px;border:2px solid rgba(255,255,255,.14);border-radius:11px;cursor:pointer;position:relative;transition:.25s}
+.color-btn:hover{transform:translateY(-2px)}
+.color-btn.active{border-color:#e3b94f;box-shadow:0 0 16px rgba(227,185,79,.55)}
+.color-btn.active:after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#fff;text-shadow:0 2px 5px #000}
+.action-btn{border:1px solid rgba(222,178,70,.25);border-radius:11px;padding:10px 8px;background:rgba(255,255,255,.055);color:#eee;font:500 .8rem Tajawal;cursor:pointer;transition:.25s}
+.action-btn:hover{background:rgba(222,178,70,.18);transform:translateY(-2px)}
+.action-btn.active{background:linear-gradient(135deg,#e6bf58,#9b6818);color:#171109;border-color:#f4dfa0;font-weight:700;box-shadow:0 5px 18px rgba(208,158,44,.3)}
+.slider{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);padding:9px 12px;border-radius:11px;color:#aaa;font-size:.75rem}
+input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
+.hint-box{position:absolute;left:25px;bottom:25px;border-radius:30px;padding:10px 17px;color:#aaa;font-size:.76rem}
+#loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#070811;transition:opacity .8s,visibility .8s}
+.loader-content{text-align:center}
+.loader-ring{width:92px;height:92px;border:3px solid rgba(220,174,63,.15);border-top-color:#e5bd55;border-radius:50%;animation:spin 1s linear infinite;margin:auto}
+.loader-title{font:700 1.7rem Amiri;color:#e5bd55;margin-top:22px}
+#loader-text{color:#91856b;font-size:.82rem;margin-top:5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){
+.ui-layer{padding:13px}header{padding:15px 19px}h1{font-size:1.85rem}.subtitle{font-size:.78rem}
+.controls-panel{width:100%;padding:15px;gap:11px}.hint-box{display:none}
+}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="loader-content">
+    <div class="loader-ring"></div>
+    <div class="loader-title">جاري تحضير الحصان العربي...</div>
+    <div id="loader-text">تحميل المجسم ثلاثي الأبعاد</div>
+  </div>
+</div>
+
+<div id="webgl-container"></div>
+
+<div class="ui-layer">
+  <header class="interactive">
+    <h1>الحصان العربي الأصيل</h1>
+    <div class="subtitle">رمز العزة والأصالة والجمال في الصحراء العربية. حرّك المجسم، غيّر لونه، واستكشف حركاته المختلفة.</div>
+  </header>
+
+  <div class="hint-box">اسحب للتدوير • عجلة الفأرة للتقريب والتبعيد</div>
+
+  <section class="controls-panel interactive">
+    <div class="panel-group">
+      <div class="panel-label">لون الخيل</div>
+      <div class="color-options">
+        <button class="color-btn active" data-color="white" title="أشهب" style="background:linear-gradient(135deg,#f5f5f5,#999)"></button>
+        <button class="color-btn" data-color="chestnut" title="أشقر" style="background:linear-gradient(135deg,#a84c24,#421609)"></button>
+        <button class="color-btn" data-color="bay" title="بني" style="background:linear-gradient(135deg,#56301d,#120a07)"></button>
+        <button class="color-btn" data-color="black" title="أسود" style="background:linear-gradient(135deg,#34343a,#030304)"></button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="panel-label">البيئة والإضاءة</div>
+      <div class="btn-grid">
+        <button class="action-btn active" id="sunset">🌅 غروب ذهبي</button>
+        <button class="action-btn" id="night">🌙 ليل الصحراء</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="panel-label">زاوية الكاميرا</div>
+      <div class="btn-grid">
+        <button class="action-btn" id="profile">منظور جانبي</button>
+        <button class="action-btn" id="head">تركيز على الرأس</button>
+        <button class="action-btn" id="cinematic">مشهد سينمائي</button>
+        <button class="action-btn" id="reset">إعادة العرض</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="panel-label">الحركة والأداء</div>
+      <div class="btn-grid">
+        <button class="action-btn active" id="idle">وقوف ملكي</button>
+        <button class="action-btn" id="walk">مشي هادئ</button>
+        <button class="action-btn" id="gallop">عدو سريع</button>
+        <button class="action-btn" id="option-c">الخيار C ✦</button>
+      </div>
+    </div>
+
+    <div class="panel-group">
+      <div class="panel-label">سرعة الحركة</div>
+      <div class="slider">
+        <span>بطيء</span>
+        <input id="speed" type="range" min=".2" max="2.4" step=".1" value="1">
+        <span>سريع</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+let scene,camera,renderer,controls,clock;
+let horse,horseRoot,mixer,loadedAction,dust,ground,hemi,sun,rim;
+let speed=1,manualMode="idle",currentEnv="sunset";
+let camTween=null;
+
+const coats={
+ white:{color:0xd8d8d2,roughness:.34,metalness:.04},
+ chestnut:{color:0x873413,roughness:.39,metalness:.05},
+ bay:{color:0x32170e,roughness:.36,metalness:.06},
+ black:{color:0x0c0d10,roughness:.27,metalness:.12}
+};
+const envs={
+ sunset:{bg:0x100b18,fog:0xd18456,ground:0x9a542d,sky:0xffb678,hemiGround:0x32150e,sun:0xffa143,sunPower:3.2,rim:0xffd9a1},
+ night:{bg:0x030711,fog:0x0b1830,ground:0x172035,sky:0x284b83,hemiGround:0x030611,sun:0x7196ff,sunPower:1.25,rim:0x8bd5ff}
+};
+
+function init(){
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(envs.sunset.bg);
+  scene.fog=new THREE.FogExp2(envs.sunset.fog,.009);
+  camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,400);
+  camera.position.set(13,7,24);
+  clock=new THREE.Clock();
+
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+  document.getElementById("webgl-container").appendChild(renderer.domElement);
+
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;
+  controls.dampingFactor=.055;
+  controls.minDistance=7;
+  controls.maxDistance=55;
+  controls.maxPolarAngle=Math.PI/2+.04;
+  controls.target.set(0,4.5,0);
+
+  createLights();
+  createGround();
+  createDust();
+  loadHorse();
+  setupUI();
+  addEventListener("resize",resize);
+  animate();
+}
+
+function createLights(){
+  hemi=new THREE.HemisphereLight(envs.sunset.sky,envs.sunset.hemiGround,1.15);
+  scene.add(hemi);
+  sun=new THREE.DirectionalLight(envs.sunset.sun,envs.sunset.sunPower);
+  sun.position.set(28,28,-25);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(1536,1536);
+  sun.shadow.camera.left=-22;sun.shadow.camera.right=22;
+  sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;
+  sun.shadow.camera.far=100;
+  scene.add(sun);
+  rim=new THREE.DirectionalLight(envs.sunset.rim,3.5);
+  rim.position.set(-18,13,20);
+  scene.add(rim);
+}
+
+function createGround(){
+  const geo=new THREE.PlaneGeometry(260,260,80,80);
+  geo.rotateX(-Math.PI/2);
+  const p=geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i),d=Math.hypot(x,z);
+    let y=Math.sin(x*.025+z*.018)*3+Math.cos(x*.016-z*.021)*3.8;
+    if(d<24)y*=Math.pow(d/24,2);
+    p.setY(i,y);
+  }
+  geo.computeVertexNormals();
+  ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:envs.sunset.ground,roughness:.94}));
+  ground.receiveShadow=true;
+  scene.add(ground);
+
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(105,13,16,64),new THREE.MeshStandardMaterial({color:envs.sunset.ground,roughness:1}));
+  ring.rotation.x=Math.PI/2;ring.position.y=-5;scene.add(ring);
+}
+
+function createDust(){
+  const n=700,geo=new THREE.BufferGeometry(),a=new Float32Array(n*3);
+  for(let i=0;i<n;i++){a[i*3]=(Math.random()-.5)*100;a[i*3+1]=Math.random()*18+.3;a[i*3+2]=(Math.random()-.5)*100}
+  geo.setAttribute("position",new THREE.BufferAttribute(a,3));
+  const c=document.createElement("canvas");c.width=c.height=32;
+  const x=c.getContext("2d"),g=x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,"rgba(255,220,165,.7)");g.addColorStop(1,"rgba(255,220,165,0)");
+  x.fillStyle=g;x.fillRect(0,0,32,32);
+  dust=new THREE.Points(geo,new THREE.PointsMaterial({size:1.15,map:new THREE.CanvasTexture(c),transparent:true,opacity:.36,depthWrite:false,blending:THREE.AdditiveBlending}));
+  scene.add(dust);
+}
+
+function loadHorse(){
+  const loader=new THREE.GLTFLoader();
+  loader.load("https://threejs.org/examples/models/gltf/Horse.glb",g=>{
+    horseRoot=new THREE.Group();
+    horse=g.scene;
+    horseRoot.add(horse);
+    horse.scale.set(.026,.026,.026);
+    horse.rotation.y=Math.PI;
+    horse.position.y=.1;
+    horse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+    scene.add(horseRoot);
+    applyCoat("white");
+    mixer=new THREE.AnimationMixer(horse);
+    if(g.animations&&g.animations.length){
+      loadedAction=mixer.clipAction(g.animations[0]);
+      loadedAction.play();
+    }
+    hideLoader("تم تحميل الحصان العربي الجاهز");
+  },xhr=>{
+    if(xhr.total)document.getElementById("loader-text").textContent="جاري تحميل المجسم: "+Math.round(xhr.loaded/xhr.total*100)+"%";
+  },()=>{
+    createFallback();
+    hideLoader("تم تشغيل المجسم الاحتياطي");
+  });
+}
+
+function createFallback(){
+  horseRoot=new THREE.Group();
+  const mat=new THREE.MeshPhysicalMaterial({color:coats.white.color,roughness:.35,clearcoat:.35});
+  const add=(geo,pos,rot=[0,0,0])=>{
+    const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=true;m.receiveShadow=true;horseRoot.add(m);return m;
+  };
+  add(new THREE.SphereGeometry(1.7,24,16),[0,5.4,0]);
+  add(new THREE.CylinderGeometry(.65,1.05,4.2,20),[2,7.2,0],[0,0,-.48]);
+  add(new THREE.SphereGeometry(.78,20,14),[3.65,8.6,0]);
+  add(new THREE.ConeGeometry(.25,.8,12),[4.25,9.05,.3],[0,0,-.2]);
+  add(new THREE.ConeGeometry(.25,.8,12),[4.25,9.05,-.3],[0,0,-.2]);
+  for(let i=0;i<4;i++)add(new THREE.CylinderGeometry(.22,.3,4.5,14),[[-1.1,1.25],[1.1,1.25],[-1.1,-1.25],[1.1,-1.25]][i],[0,0,0]);
+  add(new THREE.CylinderGeometry(.3,.7,3.8,14),[-2.1,6.2,0],[0,0,.65]);
+  horse=horseRoot;scene.add(horseRoot);hideLoader("تم تشغيل المجسم الاحتياطي");
+}
+
+function hideLoader(text){
+  document.getElementById("loader-text").textContent=text;
+  setTimeout(()=>{document.getElementById("loader").style.opacity=0;document.getElementById("loader").style.visibility="hidden"},500);
+}
+
+function applyCoat(key){
+  const p=coats[key];
+  if(!horse)return;
+  horse.traverse(o=>{
+    if(o.isMesh){
+      o.material=new THREE.MeshPhysicalMaterial({color:p.color,roughness:p.roughness,metalness:p.metalness,clearcoat:.4,clearcoatRoughness:.22,sheen:.45});
+    }
+  });
+}
+
+function environment(mode){
+  const e=envs[mode];currentEnv=mode;
+  scene.background.setHex(e.bg);scene.fog.color.setHex(e.fog);scene.fog.density=mode==="night".012:.009;
+  ground.material.color.setHex(e.ground);
+  hemi.color.setHex(e.sky);hemi.groundColor.setHex(e.hemiGround);hemi.intensity=mode==="night".65:1.15;
+  sun.color.setHex(e.sun);sun.intensity=e.sunPower;rim.color.setHex(e.rim);rim.intensity=mode==="night"?2.8:3.5;
+}
+
+function cameraTo(pos,target){
+  camTween={start:performance.now(),duration:1200,from:camera.position.clone(),to:new THREE.Vector3(...pos),fromTarget:controls.target.clone(),toTarget:new THREE.Vector3(...target)};
+}
+
+function setMotion(mode){
+  manualMode=mode;
+  document.querySelectorAll("[id=idle],[id=walk],[id=gallop],[id=option-c]").forEach(x=>x.classList.remove("active"));
+  document.getElementById(mode==="option-c"?"option-c":mode).classList.add("active");
+  if(loadedAction){
+    loadedAction.reset();
+    loadedAction.setEffectiveTimeScale(mode==="gallop"?1.8:mode==="walk"?1:.35);
+    loadedAction.play();
+  }
+}
+
+function setupUI(){
+  document.querySelectorAll(".color-btn").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".color-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");applyCoat(b.dataset.color);
+  });
+  document.getElementById("sunset").onclick=()=>{environment("sunset");toggle("sunset","night")};
+  document.getElementById("night").onclick=()=>{environment("night");toggle("night","sunset")};
+  document.getElementById("profile").onclick=()=>cameraTo([22,7,0],[0,5,0]);
+  document.getElementById("head").onclick=()=>cameraTo([8,8,7],[2.8,7.4,0]);
+  document.getElementById("cinematic").onclick=()=>cameraTo([-18,5,20],[0,5,0]);
+  document.getElementById("reset").onclick=()=>cameraTo([13,7,24],[0,4.5,0]);
+  ["idle","walk","gallop","option-c"].forEach(id=>document.getElementById(id).onclick=()=>setMotion(id));
+  document.getElementById("speed").oninput=e=>speed=+e.target.value;
+}
+function toggle(a,b){document.getElementById(a).classList.add("active");document.getElementById(b).classList.remove("active")}
+
+function resize(){
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=clock.getDelta(),t=clock.elapsedTime;
+  if(mixer)mixer.update(dt*speed);
+  if(horseRoot){
+    if(manualMode==="idle"){horseRoot.position.y=Math.sin(t*1.4)*.025;horseRoot.rotation.z=Math.sin(t*.8)*.008}
+    if(manualMode==="option-c"){horseRoot.position.y=Math.abs(Math.sin(t*3.2))*.08;horseRoot.rotation.z=Math.sin(t*2.1)*.025;horseRoot.rotation.y=Math.PI+Math.sin(t*.7)*.12}
+    if(manualMode==="gallop")horseRoot.position.y=Math.abs(Math.sin(t*7))* .12;
+  }
+  if(dust){
+    const p=dust.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){let z=p.getZ(i)-dt*4*speed;if(z<-50)z=50;p.setZ(i,z)}
+    p.needsUpdate=true;
+  }
+  if(camTween){
+    const q=Math.min((performance.now()-camTween.start)/camTween.duration,1),e=q*q*(3-2*q);
+    camera.position.lerpVectors(camTween.from,camTween.to,e);controls.target.lerpVectors(camTween.fromTarget,camTween.toTarget,e);
+    if(q===1)camTween=null;
+  }
+  controls.update();renderer.render(scene,camera);
+}
+init();
+</script>
+</body>
+</html>
