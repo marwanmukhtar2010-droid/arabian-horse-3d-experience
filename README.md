@@ -1,1 +1,1 @@
-# It-is-supposed-to-be-an-Arabian-horse-made-by-muse-1.3-xhigh
+muse 1.3 xhigh Designed the UI While I was creating the 3D horse model (which I don't know where it disappeared to),and also the display settings and time.
