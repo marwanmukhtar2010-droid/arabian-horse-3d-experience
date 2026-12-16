@@ -73,6 +73,20 @@ The project uses a GLB/GLTF-based 3D workflow.
 
 A fallback procedural model can be used when the external 3D asset cannot be loaded, allowing the experience to remain functional during development or when an asset is unavailable.
 
+Running Locally
+
+The project is a single self-contained `index.html` (Three.js r128 and the horse model are loaded from CDNs, so an internet connection is required). Serve it over HTTP — ES modules and GLTF loading are restricted under `file://` in some browsers:
+
+```bash
+python -m http.server 8000
+# then open http://localhost:8000
+```
+
+Notes:
+
+- If the external GLB model cannot be fetched within 15 seconds, a built-in procedural fallback horse is shown instead.
+- Planned upgrade: migrate Three.js from the deprecated r128 global build to ES modules (r160+) with `importmap`, and bundle the GLB asset locally instead of hotlinking it.
+
 Project Status
 
 Experimental 3D web visualization and learning project.
