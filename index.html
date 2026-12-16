@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="تجربة ويب ثلاثية الأبعاد تفاعلية للحصان العربي الأصيل — غيّر اللون والبيئة والكاميرا والحركة داخل صحراء عربية.">
+<meta name="theme-color" content="#0b0a14">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐴</text></svg>">
 <title>الحصان العربي الأصيل — تجربة ثلاثية الأبعاد</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -31,7 +34,9 @@ h1{font:700 2.35rem/1.1 Amiri,serif;color:#f5dfa1;text-shadow:0 3px 18px rgba(22
 .action-btn{border:1px solid rgba(222,178,70,.25);border-radius:11px;padding:10px 8px;background:rgba(255,255,255,.055);color:#eee;font:500 .8rem Tajawal;cursor:pointer;transition:.25s}
 .action-btn:hover{background:rgba(222,178,70,.18);transform:translateY(-2px)}
 .action-btn.active{background:linear-gradient(135deg,#e6bf58,#9b6818);color:#171109;border-color:#f4dfa0;font-weight:700;box-shadow:0 5px 18px rgba(208,158,44,.3)}
+button:focus-visible,input[type=range]:focus-visible{outline:2px solid #f0d48a;outline-offset:2px}
 .slider{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);padding:9px 12px;border-radius:11px;color:#aaa;font-size:.75rem}
+#speed-value{min-width:3.2em;text-align:center;color:#e5bd55;font-weight:700}
 input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
 .hint-box{position:absolute;left:25px;bottom:25px;border-radius:30px;padding:10px 17px;color:#aaa;font-size:.76rem}
 #loader{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#070811;transition:opacity .8s,visibility .8s}
@@ -42,7 +47,7 @@ input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:700px){
 .ui-layer{padding:13px}header{padding:15px 19px}h1{font-size:1.85rem}.subtitle{font-size:.78rem}
-.controls-panel{width:100%;padding:15px;gap:11px}.hint-box{display:none}
+.controls-panel{width:100%;padding:15px;gap:11px;max-height:48vh;overflow-y:auto}.hint-box{display:none}
 }
 </style>
 </head>
@@ -51,7 +56,7 @@ input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
   <div class="loader-content">
     <div class="loader-ring"></div>
     <div class="loader-title">جاري تحضير الحصان العربي...</div>
-    <div id="loader-text">تحميل المجسم ثلاثي الأبعاد</div>
+    <div id="loader-text" role="status" aria-live="polite">تحميل المجسم ثلاثي الأبعاد</div>
   </div>
 </div>
 
@@ -69,10 +74,10 @@ input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
     <div class="panel-group">
       <div class="panel-label">لون الخيل</div>
       <div class="color-options">
-        <button class="color-btn active" data-color="white" title="أشهب" style="background:linear-gradient(135deg,#f5f5f5,#999)"></button>
-        <button class="color-btn" data-color="chestnut" title="أشقر" style="background:linear-gradient(135deg,#a84c24,#421609)"></button>
-        <button class="color-btn" data-color="bay" title="بني" style="background:linear-gradient(135deg,#56301d,#120a07)"></button>
-        <button class="color-btn" data-color="black" title="أسود" style="background:linear-gradient(135deg,#34343a,#030304)"></button>
+        <button class="color-btn active" data-color="white" title="أشهب" aria-label="أشهب" style="background:linear-gradient(135deg,#f5f5f5,#999)"></button>
+        <button class="color-btn" data-color="chestnut" title="أشقر" aria-label="أشقر" style="background:linear-gradient(135deg,#a84c24,#421609)"></button>
+        <button class="color-btn" data-color="bay" title="بني" aria-label="بني" style="background:linear-gradient(135deg,#56301d,#120a07)"></button>
+        <button class="color-btn" data-color="black" title="أسود" aria-label="أسود" style="background:linear-gradient(135deg,#34343a,#030304)"></button>
       </div>
     </div>
 
@@ -100,7 +105,6 @@ input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
         <button class="action-btn active" id="idle">وقوف ملكي</button>
         <button class="action-btn" id="walk">مشي هادئ</button>
         <button class="action-btn" id="gallop">عدو سريع</button>
-        <button class="action-btn" id="option-c">الخيار C ✦</button>
       </div>
     </div>
 
@@ -108,8 +112,8 @@ input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
       <div class="panel-label">سرعة الحركة</div>
       <div class="slider">
         <span>بطيء</span>
-        <input id="speed" type="range" min=".2" max="2.4" step=".1" value="1">
-        <span>سريع</span>
+        <input id="speed" type="range" min=".2" max="2.4" step=".1" value="1" aria-label="سرعة الحركة">
+        <span class="sr-only">سريع</span><span id="speed-value">1.0×</span>
       </div>
     </div>
   </section>
@@ -119,7 +123,8 @@ input[type=range]{flex:1;accent-color:#ddb442;cursor:pointer}
 let scene,camera,renderer,controls,clock;
 let horse,horseRoot,mixer,loadedAction,dust,ground,hemi,sun,rim;
 let speed=1,manualMode="idle",currentEnv="sunset";
-let camTween=null;
+let camTween=null,coatMaterials=[];
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const coats={
  white:{color:0xd8d8d2,roughness:.34,metalness:.04},
@@ -128,7 +133,7 @@ const coats={
  black:{color:0x0c0d10,roughness:.27,metalness:.12}
 };
 const envs={
- sunset:{bg:0x100b18,fog:0xd18456,ground:0x9a542d,sky:0xffb678,hemiGround:0x32150e,sun:0xffa143,sunPower:3.2,rim:0xffd9a1},
+ sunset:{bg:0x100b18,fog:0xd8b58a,ground:0x9a542d,sky:0xffe4c0,hemiGround:0x32150e,sun:0xffd9a8,sunPower:2.3,rim:0xfff0d0},
  night:{bg:0x030711,fog:0x0b1830,ground:0x172035,sky:0x284b83,hemiGround:0x030611,sun:0x7196ff,sunPower:1.25,rim:0x8bd5ff}
 };
 
@@ -137,7 +142,7 @@ function init(){
   scene.background=new THREE.Color(envs.sunset.bg);
   scene.fog=new THREE.FogExp2(envs.sunset.fog,.009);
   camera=new THREE.PerspectiveCamera(43,innerWidth/innerHeight,.1,400);
-  camera.position.set(13,7,24);
+  camera.position.set(9.5,5.5,17.5);
   clock=new THREE.Clock();
 
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
@@ -177,7 +182,7 @@ function createLights(){
   sun.shadow.camera.top=22;sun.shadow.camera.bottom=-22;
   sun.shadow.camera.far=100;
   scene.add(sun);
-  rim=new THREE.DirectionalLight(envs.sunset.rim,3.5);
+  rim=new THREE.DirectionalLight(envs.sunset.rim,2.4);
   rim.position.set(-18,13,20);
   scene.add(rim);
 }
@@ -215,7 +220,18 @@ function createDust(){
 
 function loadHorse(){
   const loader=new THREE.GLTFLoader();
+  let finished=false;
+  const fallback=()=>{
+    if(finished)return;
+    finished=true;
+    clearTimeout(loadTimer);
+    createFallback();
+  };
+  const loadTimer=setTimeout(fallback,15000);
   loader.load("https://threejs.org/examples/models/gltf/Horse.glb",g=>{
+    if(finished)return;
+    finished=true;
+    clearTimeout(loadTimer);
     horseRoot=new THREE.Group();
     horse=g.scene;
     horseRoot.add(horse);
@@ -224,6 +240,7 @@ function loadHorse(){
     horse.position.y=.1;
     horse.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
     scene.add(horseRoot);
+    collectCoatMaterials(horseRoot);
     applyCoat("white");
     mixer=new THREE.AnimationMixer(horse);
     if(g.animations&&g.animations.length){
@@ -232,11 +249,8 @@ function loadHorse(){
     }
     hideLoader("تم تحميل الحصان العربي الجاهز");
   },xhr=>{
-    if(xhr.total)document.getElementById("loader-text").textContent="جاري تحميل المجسم: "+Math.round(xhr.loaded/xhr.total*100)+"%";
-  },()=>{
-    createFallback();
-    hideLoader("تم تشغيل المجسم الاحتياطي");
-  });
+    if(xhr.total&&!finished)document.getElementById("loader-text").textContent="جاري تحميل المجسم: "+Math.round(xhr.loaded/xhr.total*100)+"%";
+  },fallback);
 }
 
 function createFallback(){
@@ -252,7 +266,7 @@ function createFallback(){
   add(new THREE.ConeGeometry(.25,.8,12),[4.25,9.05,-.3],[0,0,-.2]);
   for(let i=0;i<4;i++)add(new THREE.CylinderGeometry(.22,.3,4.5,14),[[-1.1,1.25],[1.1,1.25],[-1.1,-1.25],[1.1,-1.25]][i],[0,0,0]);
   add(new THREE.CylinderGeometry(.3,.7,3.8,14),[-2.1,6.2,0],[0,0,.65]);
-  horse=horseRoot;scene.add(horseRoot);hideLoader("تم تشغيل المجسم الاحتياطي");
+  horse=horseRoot;scene.add(horseRoot);collectCoatMaterials(horseRoot);hideLoader("تم تشغيل المجسم الاحتياطي");
 }
 
 function hideLoader(text){
@@ -260,32 +274,84 @@ function hideLoader(text){
   setTimeout(()=>{document.getElementById("loader").style.opacity=0;document.getElementById("loader").style.visibility="hidden"},500);
 }
 
+function makeGrayscaleTexture(tex){
+  try{
+    const img=tex.image;
+    if(!img||!img.width)return tex;
+    const c=document.createElement("canvas");
+    c.width=img.width;c.height=img.height;
+    const ctx=c.getContext("2d");
+    ctx.filter="grayscale(100%)";
+    ctx.drawImage(img,0,0);
+    const t=new THREE.CanvasTexture(c);
+    t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;
+    t.repeat.copy(tex.repeat);
+    t.encoding=tex.encoding;
+    t.flipY=tex.flipY;
+    return t;
+  }catch(e){return tex}
+}
+
+function collectCoatMaterials(root){
+  coatMaterials=[];
+  root.traverse(o=>{
+    if(o.isMesh&&o.material){
+      const colAttr=o.geometry&&o.geometry.attributes&&o.geometry.attributes.color;
+      if(colAttr&&!o.geometry.userData._coatGrayDone){
+        for(let i=0;i<colAttr.count;i++){
+          const lum=.2126*colAttr.getX(i)+.7152*colAttr.getY(i)+.0722*colAttr.getZ(i);
+          const v=Math.min(1,lum*1.7);
+          colAttr.setXYZ(i,v,v,v);
+        }
+        colAttr.needsUpdate=true;
+        o.geometry.userData._coatGrayDone=true;
+      }
+      const isArray=Array.isArray(o.material);
+      const mats=isArray?o.material:[o.material];
+      const cloned=mats.map(m=>{
+        if(m.userData&&m.userData._coatCloned)return m;
+        const c=m.clone();
+        c.userData._coatCloned=true;
+        c.morphTargets=true;
+        if(c.map)c.map=makeGrayscaleTexture(c.map);
+        if(!coatMaterials.includes(c))coatMaterials.push(c);
+        return c;
+      });
+      o.material=isArray?cloned:cloned[0];
+    }
+  });
+}
+
 function applyCoat(key){
   const p=coats[key];
-  if(!horse)return;
-  horse.traverse(o=>{
-    if(o.isMesh){
-      o.material=new THREE.MeshPhysicalMaterial({color:p.color,roughness:p.roughness,metalness:p.metalness,clearcoat:.4,clearcoatRoughness:.22,sheen:.45});
-    }
+  if(!p||!coatMaterials.length)return;
+  coatMaterials.forEach(m=>{
+    if(key==="white")m.color.setRGB(1.3,1.22,1.12);else m.color.setHex(p.color);
+    if("roughness" in m)m.roughness=p.roughness;
+    if("metalness" in m)m.metalness=p.metalness;
+    if("clearcoat" in m){m.clearcoat=.4;m.clearcoatRoughness=.22}
+    if("sheen" in m)m.sheen=.45;
+    m.needsUpdate=true;
   });
 }
 
 function environment(mode){
   const e=envs[mode];currentEnv=mode;
-  scene.background.setHex(e.bg);scene.fog.color.setHex(e.fog);scene.fog.density=mode==="night".012:.009;
+  scene.background.setHex(e.bg);scene.fog.color.setHex(e.fog);scene.fog.density = mode === "night" ? 0.012 : 0.009;
   ground.material.color.setHex(e.ground);
-  hemi.color.setHex(e.sky);hemi.groundColor.setHex(e.hemiGround);hemi.intensity=mode==="night".65:1.15;
-  sun.color.setHex(e.sun);sun.intensity=e.sunPower;rim.color.setHex(e.rim);rim.intensity=mode==="night"?2.8:3.5;
+  hemi.color.setHex(e.sky);hemi.groundColor.setHex(e.hemiGround);hemi.intensity = mode === "night" ? 0.65 : 1.15;
+  sun.color.setHex(e.sun);sun.intensity=e.sunPower;rim.color.setHex(e.rim);rim.intensity=mode==="night"?2.8:2.4;
 }
 
 function cameraTo(pos,target){
+  controls.enabled=false;
   camTween={start:performance.now(),duration:1200,from:camera.position.clone(),to:new THREE.Vector3(...pos),fromTarget:controls.target.clone(),toTarget:new THREE.Vector3(...target)};
 }
 
 function setMotion(mode){
   manualMode=mode;
-  document.querySelectorAll("[id=idle],[id=walk],[id=gallop],[id=option-c]").forEach(x=>x.classList.remove("active"));
-  document.getElementById(mode==="option-c"?"option-c":mode).classList.add("active");
+  document.querySelectorAll("[id=idle],[id=walk],[id=gallop]").forEach(x=>x.classList.remove("active"));
+  document.getElementById(mode).classList.add("active");
   if(loadedAction){
     loadedAction.reset();
     loadedAction.setEffectiveTimeScale(mode==="gallop"?1.8:mode==="walk"?1:.35);
@@ -302,9 +368,9 @@ function setupUI(){
   document.getElementById("profile").onclick=()=>cameraTo([22,7,0],[0,5,0]);
   document.getElementById("head").onclick=()=>cameraTo([8,8,7],[2.8,7.4,0]);
   document.getElementById("cinematic").onclick=()=>cameraTo([-18,5,20],[0,5,0]);
-  document.getElementById("reset").onclick=()=>cameraTo([13,7,24],[0,4.5,0]);
-  ["idle","walk","gallop","option-c"].forEach(id=>document.getElementById(id).onclick=()=>setMotion(id));
-  document.getElementById("speed").oninput=e=>speed=+e.target.value;
+  document.getElementById("reset").onclick=()=>cameraTo([9.5,5.5,17.5],[0,4.5,0]);
+  ["idle","walk","gallop"].forEach(id=>document.getElementById(id).onclick=()=>setMotion(id));
+  document.getElementById("speed").oninput=e=>{speed=+e.target.value;document.getElementById("speed-value").textContent=speed.toFixed(1)+"×"};
 }
 function toggle(a,b){document.getElementById(a).classList.add("active");document.getElementById(b).classList.remove("active")}
 
@@ -313,14 +379,13 @@ function resize(){
 }
 function animate(){
   requestAnimationFrame(animate);
-  const dt=clock.getDelta(),t=clock.elapsedTime;
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(mixer)mixer.update(dt*speed);
-  if(horseRoot){
+  if(horseRoot&&!reducedMotion){
     if(manualMode==="idle"){horseRoot.position.y=Math.sin(t*1.4)*.025;horseRoot.rotation.z=Math.sin(t*.8)*.008}
-    if(manualMode==="option-c"){horseRoot.position.y=Math.abs(Math.sin(t*3.2))*.08;horseRoot.rotation.z=Math.sin(t*2.1)*.025;horseRoot.rotation.y=Math.PI+Math.sin(t*.7)*.12}
     if(manualMode==="gallop")horseRoot.position.y=Math.abs(Math.sin(t*7))* .12;
   }
-  if(dust){
+  if(dust&&!reducedMotion){
     const p=dust.geometry.attributes.position;
     for(let i=0;i<p.count;i++){let z=p.getZ(i)-dt*4*speed;if(z<-50)z=50;p.setZ(i,z)}
     p.needsUpdate=true;
@@ -328,11 +393,18 @@ function animate(){
   if(camTween){
     const q=Math.min((performance.now()-camTween.start)/camTween.duration,1),e=q*q*(3-2*q);
     camera.position.lerpVectors(camTween.from,camTween.to,e);controls.target.lerpVectors(camTween.fromTarget,camTween.toTarget,e);
-    if(q===1)camTween=null;
+    if(q===1){camTween=null;controls.enabled=true}
   }
   controls.update();renderer.render(scene,camera);
 }
-init();
+try{
+  if(typeof THREE==="undefined")throw new Error("Three.js failed to load");
+  init();
+}catch(err){
+  console.error(err);
+  const lt=document.getElementById("loader-text");
+  if(lt)lt.textContent="تعذر تحميل مكتبة الرسوميات ثلاثية الأبعاد. تحقق من اتصالك بالإنترنت ثم أعد تحميل الصفحة.";
+}
 </script>
 </body>
 </html>
