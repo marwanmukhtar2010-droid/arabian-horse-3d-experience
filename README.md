@@ -21,6 +21,11 @@ Features
 - Sunset and night visual environments
 - Horse movement and animation controls
 - Adjustable movement speed
+- Smooth cinematic camera moves and auto-orbit
+- Animated shader sky: moving clouds, sunset rays by day; stars, crescent moon and the Milky Way by night
+- Procedural desert dunes, rocks, dry grass, palms, a camp tent and flickering lanterns
+- Rotating Arabic verses about the Arabian horse (100 texts, advancing every 10 seconds)
+- Image-based environment reflections and per-lighting coat grading
 - Responsive interface
 - Arabic-focused visual design
 - Loading screen and model fallback handling
